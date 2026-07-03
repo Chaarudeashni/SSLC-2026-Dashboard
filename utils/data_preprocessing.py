@@ -1,12 +1,20 @@
 import pandas as pd
 
-# Load Dataset
 df = pd.read_csv("data/sslc_2026_district_wise_results.csv")
-
-# -----------------------------
-# Create Percentage Columns
-# -----------------------------
-
+print(df.info())
+print("\nMissing Values:")
+print(df.isnull().sum())
+df = df.fillna(0)
+print("\nDuplicate Rows:", df.duplicated().sum())
+df.drop_duplicates(inplace=True)
+print(df.dtypes)
+print(df.describe())
+print(
+    (df["Boys_Appeared"] + df["Girls_Appeared"] == df["Total_Appeared"]).all())
+print(
+    (df["Boys_Passed"] + df["Girls_Passed"] == df["Total_Passed"]).all())
+print(
+    (df["Boys_Failed"] + df["Girls_Failed"] == df["Total_Failed"]).all())
 df["Boys_Pass_%"] = (
     df["Boys_Passed"] / df["Boys_Appeared"]
 ) * 100
@@ -19,9 +27,6 @@ df["Total_Pass_%"] = (
     df["Total_Passed"] / df["Total_Appeared"]
 ) * 100
 
-# -----------------------------
-# Failure Percentage
-# -----------------------------
 
 df["Boys_Fail_%"] = (
     df["Boys_Failed"] / df["Boys_Appeared"]
@@ -31,17 +36,12 @@ df["Girls_Fail_%"] = (
     df["Girls_Failed"] / df["Girls_Appeared"]
 ) * 100
 
-# -----------------------------
-# Gender Gap
-# -----------------------------
+
 
 df["Gender_Gap"] = (
     df["Girls_Pass_%"] - df["Boys_Pass_%"]
 )
 
-# -----------------------------
-# District Ranking
-# -----------------------------
 
 df["District_Rank"] = (
     df["Total_Pass_%"]
@@ -49,9 +49,7 @@ df["District_Rank"] = (
     .astype(int)
 )
 
-# -----------------------------
-# Performance Category
-# -----------------------------
+
 
 def categorize(pass_percentage):
 
@@ -72,10 +70,6 @@ df["Performance_Category"] = (
     .apply(categorize)
 )
 
-# -----------------------------
-# Round Values
-# -----------------------------
-
 percentage_columns = [
     "Boys_Pass_%",
     "Girls_Pass_%",
@@ -90,9 +84,7 @@ df[percentage_columns] = (
     .round(2)
 )
 
-# -----------------------------
-# Save Cleaned Dataset
-# -----------------------------
+
 
 df.to_csv(
     "data/cleaned_sslc_2026.csv",
